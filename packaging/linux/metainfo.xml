@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>dev._2c2t.BootISO</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <name>BootISO</name>
+  <summary>Make bootable USB keys, Windows ones included</summary>
+  <summary xml:lang="fr">Crée des clés USB d'installation, Windows compris</summary>
+  <developer id="dev.2c2t"><name>2c2t</name></developer>
+  <description>
+    <p>Pick a system, plug a key, go. BootISO downloads the official file, copies it and checks the whole key.</p>
+    <p xml:lang="fr">Choisissez un système, branchez une clé, c'est parti. BootISO télécharge le fichier officiel, le copie et vérifie toute la clé.</p>
+    <p>It makes Windows keys without Windows. Internal disks are never shown.</p>
+    <p xml:lang="fr">Les clés Windows se font sans Windows. Les disques internes ne sont jamais proposés.</p>
+  </description>
+  <launchable type="desktop-id">bootiso.desktop</launchable>
+  <url type="homepage">https://github.com/2c2t-dev/BootISO</url>
+  <url type="bugtracker">https://github.com/2c2t-dev/BootISO/issues</url>
+  <content_rating type="oars-1.1"/>
+  <releases><release version="0.2.0" date="2027-01-01"/></releases>
+</component>

@@ -1,0 +1,10 @@
+{
+  "identifier": "default",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-close",
+    "dialog:allow-open",
+    { "identifier": "opener:allow-open-url", "allow": [{ "url": "https://getiso.2c2t.dev/*" }] }
+  ]
+}

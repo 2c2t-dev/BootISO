@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>fr</string>
+    <key>NSDownloadsFolderUsageDescription</key>
+    <string>BootISO range les systèmes téléchargés dans ce dossier.</string>
+    <key>NSRemovableVolumesUsageDescription</key>
+    <string>BootISO lit le contenu de vos clés USB avant de les effacer, et y prend les fichiers ISO que vous choisissez.</string>
+</dict>
+</plist>

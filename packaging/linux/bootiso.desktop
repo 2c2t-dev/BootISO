@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=BootISO
+GenericName=USB key maker
+GenericName[fr]=Créateur de clés USB
+Comment=Makes bootable USB keys, Windows ones included
+Comment[fr]=Crée des clés USB d'installation, Windows compris
+Exec={{exec}}
+Icon={{icon}}
+StartupWMClass={{exec}}
+Categories=Utility;System;
+Keywords=iso;usb;windows;linux;boot;
+Terminal=false

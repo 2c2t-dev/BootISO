@@ -1,0 +1,27 @@
+[package]
+name = "bootiso-disks"
+version = "0.2.0"
+edition = "2021"
+license = "GPL-3.0-only"
+description = "Finds USB keys and opens them for writing, the way each system wants it"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+zbus = "5"
+libc = "0.2"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+plist = "1"
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies.windows]
+version = "0.62"
+features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_IO",
+    "Win32_System_Ioctl",
+]
