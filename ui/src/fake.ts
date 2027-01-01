@@ -1,7 +1,7 @@
 import type { Api } from './api';
 import type { Disk, Failure, Progress } from './types';
 
-/* Development only: a computer with keys that do not exist. ?disks=0|1|3 &fail=unplugged|... &speed=20 */
+/* Development only: a computer with keys that do not exist. ?disks=0|1|3 &fail=unplugged|... &speed=20 &file=win.iso|pos.iso */
 const query = new URLSearchParams(location.search);
 const wait = (ms: number) => new Promise(done => setTimeout(done, ms));
 const GB = 1e9;
@@ -20,7 +20,7 @@ let tell: (progress: Progress) => void = () => {};
 export const fake: Api = {
     catalogue: async () => (await fetch('/api/v1/catalogue')).json(),
     disks: async () => disks,
-    inspect: async path => ({ kind: /win/i.test(path) ? 'windows' : 'raw', size: 3.3 * GB, label: 'DEMO' }),
+    inspect: async path => ({ kind: /win/i.test(path) ? 'windows' : /pos/i.test(path) ? 'posready' : 'raw', size: 3.3 * GB, label: 'DEMO' }),
     create: async source => {
         stopped = false;
         const fail = query.get('fail') as Failure['reason'] | null;
@@ -40,7 +40,7 @@ export const fake: Api = {
     quit: async () => { stopped = true; },
     openUrl: async url => { window.open(url); },
     close: async () => {},
-    pickFile: async () => '/home/demo/ubuntu-26.04.iso',
+    pickFile: async () => query.get('file') ?? '/home/demo/ubuntu-26.04.iso',
     onDisks: async () => () => {},
     onProgress: async then => { tell = then; return () => {}; },
     onClosing: async () => () => {},

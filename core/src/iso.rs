@@ -1,6 +1,7 @@
 //! Tells what a file is before anything is erased.
 
 use crate::error::{source, Error, Result};
+use crate::posready;
 use crate::udf::{read_at, Entry, Udf};
 use serde::Serialize;
 use std::fs::File;
@@ -10,6 +11,8 @@ use std::fs::File;
 pub enum Kind {
     /// Windows installer: its files are laid out on a FAT32 key.
     Windows,
+    /// Windows Embedded POSReady 2009: older installer, older PCs, nothing to choose beforehand.
+    Posready,
     /// Image made to be copied as it is (nearly all Linux ISO files, and `.img` files).
     Raw,
     /// A disc that only starts from a CD or DVD drive.
@@ -40,6 +43,8 @@ pub fn inspect(file: &File) -> Result<Info> {
     }
     let kind = if windows_files(file)?.is_some() {
         Kind::Windows
+    } else if posready::files(file)?.is_some() {
+        Kind::Posready
     } else {
         let mbr = read_at(file, 0, 512)?;
         let has_partition = (446..510).step_by(16).any(|o| mbr[o + 4] != 0 && mbr[o + 12..o + 16] != [0; 4]);

@@ -45,7 +45,7 @@ export interface Disk {
 }
 
 export interface Info {
-    kind: 'windows' | 'raw' | 'disconly';
+    kind: 'windows' | 'posready' | 'raw' | 'disconly';
     size: number;
     label: string;
 }
@@ -64,7 +64,8 @@ export interface System {
     detail: string;
     color: string;
     logo: string | null;
-    usage: Iso['usage'];
+    /** `xp`: the POSReady 2009 installer, for old PCs only. */
+    usage: Iso['usage'] | 'xp';
     /** Bytes the key must hold, as far as known. */
     needs: number;
     /** Line under the disc. */

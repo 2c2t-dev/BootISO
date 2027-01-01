@@ -16,6 +16,7 @@ const LAST: Record<System['usage'], [string, string]> = {
     windows: ['Suivez l\'installation', '« Je n\'ai pas de clé de produit » convient si le PC avait déjà Windows.'],
     live: ['Essayez, puis installez', 'Le système démarre depuis la clé, sans toucher au PC. L\'installation se lance depuis son bureau.'],
     tool: ['Utilisez le système', 'Rien à installer : tout se passe depuis la clé.'],
+    xp: ['Suivez l\'installation', 'En anglais, avec votre clé de licence. Retirez la clé USB quand le PC redémarre, et rebranchez-la quand il la demande.'],
     install: ['Suivez l\'installation', 'Vérifiez bien le disque choisi avant de confirmer : il sera effacé.'],
 };
 
@@ -46,12 +47,12 @@ export function App() {
         try {
             const info = await api.inspect(path);
             if (info.kind === 'disconly') throw new Error();
-            const windows = info.kind === 'windows';
+            const windows = info.kind === 'windows', xp = info.kind === 'posready';
             setProblem('');
             setSystem({
-                name: windows ? 'Windows' : info.label.split(/[-_ ]/)[0] || 'Votre fichier', detail: windows ? 'Votre fichier' : '',
-                color: windows ? '#0067C0' : '#3E5560', logo: windows ? 'https://getiso.2c2t.dev/logos/windows11.svg' : null,
-                usage: windows ? 'windows' : 'install', needs: info.size, origin: `${name}, ${fileSize(info.size)}`,
+                name: windows ? 'Windows' : xp ? 'Windows XP' : info.label.split(/[-_ ]/)[0] || 'Votre fichier', detail: windows ? 'Votre fichier' : xp ? 'POSReady 2009' : '',
+                color: windows ? '#0067C0' : xp ? '#2C68AE' : '#3E5560', logo: windows ? 'https://getiso.2c2t.dev/logos/windows11.svg' : xp ? 'https://getiso.2c2t.dev/logos/windows7.svg' : null,
+                usage: windows ? 'windows' : xp ? 'xp' : 'install', needs: info.size, origin: `${name}, ${fileSize(info.size)}`,
                 source: { file: path }, choices: { old_pc: false, local_account: false, privacy: false },
             });
         } catch {
@@ -137,7 +138,7 @@ export function App() {
                 </main>
                 {problem ? <Bar line="Ce fichier ne convient pas" detail={problem}><button className="btn is-outline" onClick={pickFile}>Ouvrir un autre fichier</button></Bar>
                     : failed ? <Bar line={failed.line} detail={failed.detail}><button className="btn" disabled={!disk} onClick={start}>Recommencer</button></Bar>
-                        : system && disk ? <Bar line={`${disk.key ? 'La clé' : 'Le disque'} ${diskName(disk)} va être effacé${disk.key ? 'e' : ''}`} detail="Copiez d'abord ailleurs les fichiers que vous voulez garder."><button className="btn" onClick={start}>Effacer et créer la clé</button></Bar>
+                        : system && disk ? <Bar line={`${disk.key ? 'La clé' : 'Le disque'} ${diskName(disk)} va être effacé${disk.key ? 'e' : ''}`} detail={`${system.usage === 'xp' ? 'Windows XP demande un PC ancien, avec BIOS et USB 2. ' : ''}Copiez d'abord ailleurs les fichiers que vous voulez garder.`}><button className="btn" onClick={start}>Effacer et créer la clé</button></Bar>
                             : <Bar detail="Vous avez déjà un fichier ISO ? Déposez-le dans cette fenêtre."><button className="btn is-outline" onClick={pickFile}>Ouvrir un fichier</button></Bar>}
             </>
         );
@@ -210,7 +211,7 @@ function Done({ system, onAgain }: { system: System; onAgain: () => void }) {
                 <div className="done">
                     <section className="side"><Key system={system} filled={1}><KeyLabel system={system} /></Key><p>Vérifiée. Vous pouvez la débrancher.</p></section>
                     <ol className="guide">
-                        <li><strong>{system.usage === 'windows' || system.usage === 'install' ? 'Branchez-la sur le PC à installer' : 'Branchez-la sur le PC à démarrer'}</strong><p>PC éteint, directement sur une de ses prises USB.</p></li>
+                        <li><strong>{system.usage === 'live' || system.usage === 'tool' ? 'Branchez-la sur le PC à démarrer' : 'Branchez-la sur le PC à installer'}</strong><p>{system.usage === 'xp' ? 'PC éteint, sur une prise USB 2 : Windows XP ne connaît pas l\'USB 3, à l\'intérieur bleu.' : 'PC éteint, directement sur une de ses prises USB.'}</p></li>
                         <li>
                             <strong>Allumez-le en tapotant la touche de démarrage</strong>
                             <p>{BRANDS[brand][0] === 'Autre' ? 'Elle dépend du PC : ' : `Pour un PC ${BRANDS[brand][0]}, c'est `}<b>{BRANDS[brand][1]}</b>.</p>

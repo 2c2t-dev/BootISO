@@ -12,7 +12,7 @@ const MAX_DEPTH: usize = 32;
 
 #[derive(Debug, Clone)]
 pub struct Entry {
-    /// Path parts, from the root.
+    /// Path parts, from the root. The last one is empty for an empty folder (ISO 9660 only).
     pub path: Vec<String>,
     pub size: u64,
     /// Where the content is in the ISO: offset and length in bytes.

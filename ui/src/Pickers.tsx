@@ -4,6 +4,8 @@ import { Back, Badge, Next } from './Objects';
 import { diskContent, diskName, fits, keySize, parseSize } from './text';
 import type { Catalogue, Choices, Disk, Iso, IsoFile, System } from './types';
 
+/** Made for a disc, and the site says so: this application knows how to put it on a key. */
+const POSREADY = 'windows-xp-posready-2009';
 const NO_CHOICES: Choices = { old_pc: false, local_account: false, privacy: false };
 
 function Header({ title, onBack, children }: { title: string; onBack: () => void; children?: ReactNode }) {
@@ -36,7 +38,7 @@ function systemOf(iso: Iso, file: IsoFile, choices: Choices): System {
         detail: file.edition?.replace(/ \w+$/, '') ?? [iso.version, flavor.replace(/[()]/g, '').trim()].filter(Boolean).join(', '),
         color: iso.color,
         logo: iso.logo,
-        usage: iso.usage,
+        usage: iso.key === POSREADY ? 'xp' : iso.usage,
         needs: parseSize(file.size),
         origin: [file.language && `En ${file.language.toLowerCase()}`, `${file.size ?? 'Fichier'} à télécharger`].filter(Boolean).join(', '),
         source: { download: { urls: file.urls, sha256: file.sha256, name: iso.key ?? 'systeme' } },
@@ -88,12 +90,13 @@ export function SystemPicker({ catalogue, error, onRetry, onBack, onPick, onOpti
                             {note && <li className="notice">{note}</li>}
                             {rows.map(({ iso, title, text }) => {
                                 const file = iso.files[0];
-                                const blocked = Boolean(iso.note) || !file;
+                                const note = iso.key === POSREADY ? null : iso.note;
+                                const blocked = Boolean(note) || !file;
                                 return (
                                     <li key={title + iso.id}>
                                         <button className="row" disabled={blocked} onClick={() => needsOptions(iso) ? onOptions(iso) : onPick(systemOf(iso, file, NO_CHOICES))}>
                                             <Badge system={iso} />
-                                            <span className="row-text"><strong>{title}</strong><span>{blocked ? iso.note ?? 'Indisponible pour le moment.' : text}</span></span>
+                                            <span className="row-text"><strong>{title}</strong><span>{blocked ? note ?? 'Indisponible pour le moment.' : text}</span></span>
                                             <span className="row-size">{file?.size}</span>
                                             <Next />
                                         </button>

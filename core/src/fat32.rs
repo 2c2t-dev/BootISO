@@ -15,10 +15,11 @@ const MAX_SECTORS: u64 = u32::MAX as u64 - FIRST;
 const MBR_CODE: &[u8] = include_bytes!("../boot/mbr.bin");
 const VBR_CODE: &[u8] = include_bytes!("../boot/fat32.bin");
 /// Places inside VBR_CODE filled in here (see boot/fat32.asm).
-const BOOTMGR_LBA: usize = 408;
-const BOOTMGR_COUNT: usize = 416;
+const LOADER_LBA: usize = 408;
+const LOADER_COUNT: usize = 416;
 
 pub struct FileSpec {
+    /// From the root. An empty last part only makes the folder.
     pub path: Vec<String>,
     pub pieces: Vec<Piece>,
     pub modified: [u16; 6],
@@ -68,7 +69,9 @@ pub fn layout(files: Vec<FileSpec>, key_size: u64, label: &str, id: u32) -> Resu
                 }
             };
         }
-        dirs[at].children.push(Child { name: name.clone(), target: Target::File(i) });
+        if !name.is_empty() {
+            dirs[at].children.push(Child { name: name.clone(), target: Target::File(i) });
+        }
     }
 
     // Partition: the whole key, minus the last MiB where a GPT backup may live.
@@ -123,12 +126,12 @@ pub fn layout(files: Vec<FileSpec>, key_size: u64, label: &str, id: u32) -> Resu
     }
     let fat_rest = fat_sectors * SECTOR - fat.len() as u64;
 
-    let bootmgr = files.iter().position(|f| f.path.len() == 1 && f.path[0].eq_ignore_ascii_case("bootmgr"));
-    let bootmgr = bootmgr.map_or((0, 0), |i| {
+    let loader = files.iter().position(|f| f.path.len() == 1 && ["bootmgr", "ntldr"].iter().any(|n| f.path[0].eq_ignore_ascii_case(n)));
+    let loader = loader.map_or((0, 0), |i| {
         let lba = FIRST + data + (file_at[i].0 as u64 - 2) * per_cluster;
         (lba as u32, total(&files[i].pieces).div_ceil(SECTOR) as u16)
     });
-    let vbr = boot_sector(sectors as u32, per_cluster as u8, reserved as u16, fat_sectors as u32, label, id, bootmgr);
+    let vbr = boot_sector(sectors as u32, per_cluster as u8, reserved as u16, fat_sectors as u32, label, id, loader);
     let mut info = vec![0u8; 512];
     info[0..4].copy_from_slice(b"RRaA");
     info[484..488].copy_from_slice(b"rrAa");
@@ -193,7 +196,7 @@ fn mbr(sectors: u32, id: u32) -> Vec<u8> {
     b
 }
 
-fn boot_sector(sectors: u32, per_cluster: u8, reserved: u16, fat_sectors: u32, label: &str, id: u32, bootmgr: (u32, u16)) -> Vec<u8> {
+fn boot_sector(sectors: u32, per_cluster: u8, reserved: u16, fat_sectors: u32, label: &str, id: u32, loader: (u32, u16)) -> Vec<u8> {
     let mut b = vec![0u8; 512];
     b[0..3].copy_from_slice(&[0xEB, 0x58, 0x90]);
     b[3..11].copy_from_slice(b"MSDOS5.0");
@@ -217,8 +220,8 @@ fn boot_sector(sectors: u32, per_cluster: u8, reserved: u16, fat_sectors: u32, l
     b[82..90].copy_from_slice(b"FAT32   ");
     let code = &mut b[90..90 + VBR_CODE.len()];
     code.copy_from_slice(VBR_CODE);
-    code[BOOTMGR_LBA..BOOTMGR_LBA + 4].copy_from_slice(&bootmgr.0.to_le_bytes());
-    code[BOOTMGR_COUNT..BOOTMGR_COUNT + 2].copy_from_slice(&bootmgr.1.to_le_bytes());
+    code[LOADER_LBA..LOADER_LBA + 4].copy_from_slice(&loader.0.to_le_bytes());
+    code[LOADER_COUNT..LOADER_COUNT + 2].copy_from_slice(&loader.1.to_le_bytes());
     b[510..512].copy_from_slice(&[0x55, 0xAA]);
     b
 }
@@ -294,6 +297,11 @@ fn short_name(name: &str, taken: &mut HashSet<[u8; 11]>) -> ([u8; 11], u8, bool)
         // Names made up below always hold a "~": a clash would need the ISO to hold one too.
         taken.insert(n);
         return (n, case, false);
+    }
+    // "Setup": only the case needs the long name, old loaders look for SETUP.
+    if let Some((n, _)) = as_short(&name.to_ascii_uppercase()) {
+        taken.insert(n);
+        return (n, 0, true);
     }
     let clean = |s: &str, max: usize| -> Vec<u8> {
         s.bytes().filter(|&c| plain(c) && c != b'~').map(|c| c.to_ascii_uppercase()).take(max).collect()

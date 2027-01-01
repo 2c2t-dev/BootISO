@@ -1,6 +1,6 @@
-; Boot code of the FAT32 partition (legacy BIOS). BOOTMGR is stored in one piece, and its
-; place is known when the key is built: it is written below by fat32.rs, nothing to look for.
-; BOOTMGR expects to be at 2000:0000, with the boot drive in DL and this sector at 0:7C00.
+; Boot code of the FAT32 partition (legacy BIOS). The loader of Windows (BOOTMGR, or NTLDR before
+; Vista) is stored in one piece, and its place is known when the key is built: it is written below
+; by fat32.rs, nothing to look for. Both loaders expect to be at 2000:0000, with the boot drive in DL and this sector at 0:7C00.
 bits 16
 org 0x7C00 + 90
     cli
@@ -51,7 +51,7 @@ fail:
 msg: db "BootISO: this key only starts in UEFI mode", 0
 drive: db 0
 times 400 - ($ - $$) db 0
-; Filled in by fat32.rs, at BOOTMGR_LBA and BOOTMGR_COUNT.
+; Filled in by fat32.rs, at LOADER_LBA and LOADER_COUNT.
 dap:
     db 16, 0
 .count: dw 0

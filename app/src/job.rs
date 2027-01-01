@@ -1,6 +1,6 @@
 //! Making a key, from an ISO file already on the disk.
 
-use bootiso_core::{image::Image, iso, windows, write, Error};
+use bootiso_core::{image::Image, iso, posready, windows, write, Error};
 use bootiso_disks::{self as disks, Disk};
 use serde::{Deserialize, Serialize};
 use std::fs::File;
@@ -91,13 +91,11 @@ pub fn run(job: &Job, cancel: &AtomicBool, mut progress: impl FnMut(Progress)) -
     // Everything that can fail for lack of room or because of the image fails before the key is touched.
     let file = File::open(&job.source).map_err(|e| Failure::Other { detail: e.to_string() })?;
     let info = iso::inspect(&file).map_err(core)?;
+    let id = SystemTime::now().duration_since(UNIX_EPOCH).map_or(1, |d| d.as_nanos() as u32) | 1;
+    let options = windows::Options { key_size: job.disk.size, label: "WINDOWS", id, answers: job.answers.clone().map(String::into_bytes) };
     let mut image = match info.kind {
-        iso::Kind::Windows => {
-            let id = SystemTime::now().duration_since(UNIX_EPOCH).map_or(1, |d| d.as_nanos() as u32) | 1;
-            let options =
-                windows::Options { key_size: job.disk.size, label: "WINDOWS", id, answers: job.answers.clone().map(String::into_bytes) };
-            windows::image(file, options).map_err(core)?
-        }
+        iso::Kind::Windows => windows::image(file, options).map_err(core)?,
+        iso::Kind::Posready => posready::image(file, options).map_err(core)?,
         iso::Kind::Raw => Image::whole(file).map_err(core)?,
         iso::Kind::DiscOnly => return Err(Failure::BadImage { detail: "disc only".into() }),
     };

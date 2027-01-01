@@ -6,6 +6,8 @@ pub mod error;
 pub mod fat32;
 pub mod image;
 pub mod iso;
+pub mod iso9660;
+pub mod posready;
 pub mod udf;
 pub mod wim;
 pub mod windows;
