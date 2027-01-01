@@ -4,14 +4,28 @@
   "version": "0.2.0",
   "identifier": "dev.2c2t.bootiso",
   "build": {
-    "beforeDevCommand": { "script": "npm run dev", "cwd": "../ui" },
-    "beforeBuildCommand": { "script": "npm run build", "cwd": "../ui" },
+    "beforeDevCommand": {
+      "script": "npm run dev",
+      "cwd": "../ui"
+    },
+    "beforeBuildCommand": {
+      "script": "npm run build",
+      "cwd": "../ui"
+    },
     "devUrl": "http://localhost:1420",
     "frontendDist": "../ui/dist"
   },
   "app": {
     "windows": [
-      { "title": "BootISO", "width": 960, "height": 640, "minWidth": 860, "minHeight": 600, "center": true, "backgroundColor": "#E9EFF0" }
+      {
+        "title": "BootISO",
+        "width": 960,
+        "height": 640,
+        "minWidth": 860,
+        "minHeight": 600,
+        "center": true,
+        "backgroundColor": "#E9EFF0"
+      }
     ],
     "security": {
       "csp": "default-src 'self'; img-src 'self' https://getiso.2c2t.dev; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost"
@@ -22,7 +36,34 @@
     "targets": "all",
     "category": "Utility",
     "license": "GPL-3.0-only",
-    "licenseFile": "../LICENSE",
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"]
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "copyright": "© 2026-2027 2c2t",
+    "publisher": "2c2t",
+    "homepage": "https://github.com/2c2t-dev/BootISO",
+    "shortDescription": "Makes bootable USB keys",
+    "longDescription": "BootISO downloads Windows or a Linux system, puts it on a USB key and checks the copy. It also takes an ISO file you already have, and works the same on Windows, macOS and Linux.",
+    "resources": {
+      "../LICENSE": "LICENSE"
+    },
+    "windows": {
+      "nsis": {
+        "languages": [
+          "French",
+          "English"
+        ],
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico",
+        "sidebarImage": "../packaging/windows/sidebar.bmp"
+      }
+    },
+    "macOS": {
+      "minimumSystemVersion": "11.0"
+    }
   }
 }

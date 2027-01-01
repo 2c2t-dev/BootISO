@@ -4,11 +4,24 @@ Makes a bootable USB key in three clicks: pick a system, plug a key, go.
 
 - **Windows keys from any OS.** Windows, macOS and Linux all make the same key: one FAT32 partition, with `install.wim`
   cut in parts under 4 GB. It starts on UEFI PCs, Secure Boot included, and on older BIOS ones.
+- **POSReady 2009 too**, the last Windows XP, for old PCs (BIOS and USB 2): its disc is turned into a key that starts.
 - **Linux keys** are copied as they are, like the publishers intend.
 - **Downloads included.** The catalogue comes from [GetISO](https://getiso.2c2t.dev): official files, checked against their
   SHA-256 when the publisher gives one. Your own ISO files work too: drop them on the window.
 - **Every key is read back** after it is written.
 - **Your disks are safe.** Internal disks are never shown, and external hard disks stay hidden until you ask for them.
+
+## Installing
+
+| | |
+|---|---|
+| Windows 10 and 11 | `Setup.exe` from the [releases](https://github.com/2c2t-dev/BootISO/releases/latest). It is not signed: Windows shows a warning, "More info" then "Run anyway". |
+| macOS 11 and later | `.dmg` from the [releases](https://github.com/2c2t-dev/BootISO/releases/latest), for Apple and Intel chips. |
+| Debian, Ubuntu, Fedora | `sudo apt install bootiso` or `sudo dnf install bootiso`, once [packages.2c2t.dev](https://packages.2c2t.dev) is added. |
+| Flatpak | `flatpak install 2c2t dev._2c2t.BootISO`, once [flatpak.2c2t.dev](https://flatpak.2c2t.dev) is added. |
+| Other Linux systems | `.AppImage` from the [releases](https://github.com/2c2t-dev/BootISO/releases/latest). |
+
+On Linux, BootISO needs UDisks, which desktop systems already have.
 
 ## How it works
 
@@ -18,6 +31,7 @@ Makes a bootable USB key in three clicks: pick a system, plug a key, go.
 | `disks/` | Finds the keys and opens them: UDisks on Linux, `authopen` on macOS, an elevated copy of the application on Windows. |
 | `app/` | The Tauri application: catalogue, downloads, one job at a time. |
 | `ui/` | The window (React). |
+| `packaging/` | What the Linux packages, the Flatpak and the macOS disk image need. |
 
 The window never runs as administrator.
 
