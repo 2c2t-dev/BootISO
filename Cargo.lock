@@ -310,7 +310,7 @@ dependencies = [
 
 [[package]]
 name = "bootiso"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "bootiso-core",
  "bootiso-disks",
@@ -328,7 +328,7 @@ dependencies = [
 
 [[package]]
 name = "bootiso-core"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "serde",
  "sha2 0.10.9",
@@ -336,7 +336,7 @@ dependencies = [
 
 [[package]]
 name = "bootiso-disks"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "libc",
  "plist",

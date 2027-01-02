@@ -1,6 +1,6 @@
 [package]
 name = "bootiso"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2021"
 license = "GPL-3.0-only"
 authors = ["2c2t <contact@2c2t.dev>"]
